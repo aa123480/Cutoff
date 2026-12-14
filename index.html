@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Offer Averages: what Ontario applicants really got in with</title>
+<meta name="description" content="Search real offer averages for Ontario university programs and see where your Top 6 average lands.">
+<meta property="og:title" content="Offer Averages">
+<meta property="og:description" content="Real offers and rejections from Ontario applicants. Enter your Top 6 and see where you land.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3047E8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<div class="brand">Offer Averages</div>
+<h1>What averages got people in?</h1>
+<p>Real offers and rejections from Ontario applicants in the 2025–26 cycle. Enter your Top 6 to see where you land in every program.</p>
+<div class="row"><div class="avgbox"><label for="avg">Your Top 6 average</label><input id="avg" type="text" inputmode="decimal" placeholder="92.5" autocomplete="off" maxlength="5"><span>%</span></div>
+<button class="ghost" id="copy" hidden>Copy link to share</button></div>
+<div class="hint" id="hint" aria-live="polite"></div>
+</div></header>
+<div class="bar"><div class="wrap">
+<input id="q" type="search" placeholder="Search a program, school or OUAC code" aria-label="Search programs">
+<select id="uni" aria-label="University"><option value="">All universities</option></select>
+<select id="sort" aria-label="Sort by"><option value="n">Most reports</option><option value="hi">Highest median</option><option value="lo">Lowest median</option><option value="az">A to Z</option></select>
+<div class="seg" id="seg" role="group" aria-label="Filter by fit"></div>
+</div></div>
+<main class="wrap"><div class="count" id="count" aria-live="polite"></div><div class="grid" id="grid"></div><button class="more" id="more" hidden>Show more programs</button></main>
+<footer class="wrap"><p><b>How to read a card.</b> The blue band is the middle half of offers and the black tick is the median. The yellow marker is you.</p>
+<p><b>Read this before you rely on it.</b> Everything here is self-reported by students in a shared spreadsheet. It is not official, small samples can mislead, and cut-offs change every year. Check each university’s own admission requirements before you apply.</p></footer>
+<script src="app.js"></script>
+</body>
+</html>

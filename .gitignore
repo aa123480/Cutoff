@@ -1,0 +1,6 @@
+*.csv
+src/data.json
+private-data.json
+node_modules/
+.wrangler/
+.DS_Store
