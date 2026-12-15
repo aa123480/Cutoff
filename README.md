@@ -1,23 +1,35 @@
 # Cutoff
 
-Cutoff lets Grade 12 students see what averages Ontario applicants received offers with in the 2025–26 cycle. Enter your Top 6 average and every program shows whether you're above the median, within the range, or a reach. Search by program or school, save a shortlist, and share your results with a link. The numbers are self-reported by students and unofficial, so always check each university's own requirements.
+**See what averages actually got Ontario students into university.**
 
-## Open source code, private data
-The code is MIT licensed (see `LICENSE`). The real dataset is **not** in this repo and is not licensed for reuse. It lives in Cloudflare KV and the server function reads it from there. Without it, the site runs on made-up sample data (`src/data.sample.json`), so you can still run and modify the code.
+Enter your Top 6 average and every program tells you where you stand: above the median, within the range, or a reach.
 
-The function (`functions/api/programs.js`) returns rounded numbers only, hides numbers for programs with fewer than 3 offers, limits a search to 96 results, and rate limits each visitor. This slows copying but cannot make it impossible, because anything shown on screen can be copied by hand.
+**Try it: https://cutoff.aaravdhamija.workers.dev**
 
-## Deploy on Cloudflare Pages (free)
-1. Cloudflare dashboard, Workers & Pages, Create, Pages, Connect to Git, choose this repo. Build command: empty. Build output directory: `public`.
-2. Create a KV namespace (Storage & Databases, KV) and name it `cutoff-data`.
-3. In your Pages project, Settings, Bindings, add a KV namespace binding named `PROGRAMS` pointing to it. Redeploy.
-4. Upload the real data from your own computer: `npx wrangler kv key put --namespace-id=YOUR_NAMESPACE_ID data --path=private-data.json --remote`
-5. Security, WAF, Rate limiting rules: add a rule for `/api/*` (for example 30 requests per 10 seconds per IP, then block).
+## What you can do
+- Type your Top 6 average and see how many programs you're above the median for, within range for, or a reach for.
+- Search by program, school, or OUAC code.
+- Filter by university, or by how you compare (above median, in range, reach).
+- Tap the heart on any program to build a shortlist. It stays saved on your device.
+- Copy a link to share your results with friends.
 
-Do not use Netlify Drop or GitHub Pages. They only host static files, so the function would not run.
+## How to read a card
+- The **blue band** is the middle half of reported offers. Half of the students who got in landed inside it.
+- The **black tick** is the median.
+- The **yellow marker** is you.
+- **Few reports** means fewer than 3 offers were reported, so there isn't enough to show a range. Treat those programs with extra caution.
+- Numbers are rounded to whole percents.
 
-## Updating the data
-Put a new CSV export next to `build_data.py` as `data.csv`, run `pip install pandas numpy`, then `python3 build_data.py`. Upload the new `src/data.json` to KV (step 4, using that file). Never commit the CSV or `src/data.json`.
+## Please read this
+- The numbers come from students reporting their own results for the 2025–26 application cycle. They are **not official**.
+- Averages change every year, and some programs also look at supplementary applications, prerequisites, and other factors, so a number alone doesn't decide anything.
+- A small number of reports can be misleading.
+- Always check each university's admission requirements before you apply.
 
-## Credit
-Data comes from a student-run admissions spreadsheet. Add a credit and link here.
+## About this project
+Cutoff was built by Aarav Dhamija, with help from Claude (Anthropic), using data that students shared in a crowdsourced admissions spreadsheet. Thank you to everyone who contributed their results.
+
+The code is open source under the MIT license (see `LICENSE`). The real dataset is **not** included in this repository and isn't licensed for reuse. The code runs on a small set of made-up sample programs (`src/data.sample.json`), so you can still explore and change how the site works.
+
+## Contributing
+Found a bug, or have an idea that would help Grade 12s? Open an issue.
