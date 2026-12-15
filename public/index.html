@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Offer Averages: what Ontario applicants really got in with</title>
+<title>Cutoff: what Ontario applicants really got in with</title>
 <meta name="description" content="Search real offer averages for Ontario university programs and see where your Top 6 average lands.">
-<meta property="og:title" content="Offer Averages">
+<meta property="og:title" content="Cutoff">
 <meta property="og:description" content="Real offers and rejections from Ontario applicants. Enter your Top 6 and see where you land.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3047E8">
@@ -13,9 +13,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-tab="avg">
+<nav class="top wrap"><div class="brand">Cutoff</div><div class="tabs" role="group" aria-label="Sections"><button data-t="avg" aria-pressed="true">Averages</button><button data-t="ec" aria-pressed="false">Extracurriculars</button></div></nav>
 <header class="hero"><div class="wrap">
-<div class="brand">Offer Averages</div>
 <h1>What averages got people in?</h1>
 <p>Real offers and rejections from Ontario applicants in the 2025–26 cycle. Enter your Top 6 to see where you land in every program.</p>
 <div class="row"><div class="avgbox"><label for="avg">Your Top 6 average</label><input id="avg" type="text" inputmode="decimal" placeholder="92.5" autocomplete="off" maxlength="5"><span>%</span></div>
@@ -31,6 +31,8 @@
 <main class="wrap"><div class="count" id="count" aria-live="polite"></div><div class="grid" id="grid"></div><button class="more" id="more" hidden>Show more programs</button></main>
 <footer class="wrap"><p><b>How to read a card.</b> The blue band is the middle half of offers and the black tick is the median. The yellow marker is you.</p>
 <p><b>Read this before you rely on it.</b> Everything here is self-reported by students in a shared spreadsheet. It is not official, small samples can mislead, and cut-offs change every year. Check each university’s own admission requirements before you apply.</p></footer>
+<section id="ec" class="wrap"><h1>Extracurriculars that fit your program</h1><p class="sub">Search your program to see activities that suit that kind of program, or browse by type.</p><input id="ecq" type="search" placeholder="Search a program, e.g. Nursing or Computer Science" aria-label="Search your program" autocomplete="off"><div id="ecres" class="ecres"></div><div id="ectypes" class="seg ectypes" role="group" aria-label="Program types"></div><div id="ecpanel"></div></section>
 <script src="app.js"></script>
+<script src="ec.js"></script>
 </body>
 </html>
