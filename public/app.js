@@ -6,7 +6,7 @@ const ls = {
 };
 const PAGE = 24;
 const FITS = {above:'Above the median', in:'Within the range', reach:'A reach', few:'Few reports'};
-let avg = null, fitF = 'all', offset = 0, items = [], total = 0, capped = false, meta = null, seq = 0, timer;
+let avg = null, fitF = 'all', offset = 0, items = [], total = 0, capped = false, meta = null, seq = 0, timer, lastCounts = null;
 let saved = new Set(JSON.parse(ls.get('saved') || '[]'));
 const pos = v => Math.max(0, Math.min(100, (v - 65) / 35 * 100));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -54,15 +54,17 @@ requestAnimationFrame(() => document.body.classList.add('loaded'));
       }
     }
     /* contextual label */
-    const t = e.target.closest ? e.target.closest('[data-cursor]') : null;
+    const overSelect = e.target.closest && e.target.closest('select');
+    const t = overSelect || (e.target.closest ? e.target.closest('[data-cursor]') : null);
     const overInput = e.target.closest && e.target.closest('input,textarea');
     if (t && !overInput){
-      label.textContent = t.dataset.cursor;
+      label.textContent = overSelect ? 'choose' : t.dataset.cursor;
       ring.classList.add('labelled');
     } else {
       ring.classList.remove('labelled');
     }
-    ring.style.opacity = overInput ? '0.35' : '1';
+    /* text fields: native I-beam + no ring at all (never an empty ring) */
+    ring.style.opacity = overInput ? '0' : '1';
     dot.style.opacity = overInput ? '0' : '1';
   }, {passive:true});
 
@@ -113,17 +115,17 @@ requestAnimationFrame(() => document.body.classList.add('loaded'));
   })();
 })();
 
-/* ---------- hero coins drift toward the mouse ---------- */
+/* ---------- hero stickers drift toward the mouse ---------- */
 (function coinParallax(){
   const hero = $('hero');
   if (!hero || reduced || !finePointer) return;
-  const coins = hero.querySelectorAll('.coin');
+  const coins = hero.querySelectorAll('.sticker');
   let tx = 0, ty = 0, cx = 0, cy = 0, raf = null;
   function frame(){
     cx += (tx - cx) * 0.06;
     cy += (ty - cy) * 0.06;
     coins.forEach(c => {
-      const d = parseFloat(c.style.getPropertyValue('--depth')) || 14;
+      const d = c.classList.contains('sticker-a') ? 16 : 10;
       c.style.translate = (cx * d).toFixed(1) + 'px ' + (cy * d * 0.7).toFixed(1) + 'px';
     });
     if (Math.abs(tx - cx) > 0.002 || Math.abs(ty - cy) > 0.002) raf = requestAnimationFrame(frame);
@@ -200,7 +202,6 @@ function toResults(){
   $('filterbar').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block:'start'});
 }
 $('navCta').onclick = toPrompt;
-$('heroCta').onclick = toPrompt;
 $('finalCta').onclick = toPrompt;
 $('go').onclick = toResults;
 $('brandHome').onclick = e => {
@@ -259,10 +260,18 @@ function card(d, idx){
 }
 
 function segs(){
-  const L = [['all','All programs'],['above','Above median'],['in','In range'],['reach','Reach'],['saved','Pinned (' + saved.size + ')']];
-  $('seg').innerHTML = L.map(([k, t]) =>
-    '<button data-k="' + k + '" aria-pressed="' + (fitF === k) + '"' +
-    (['above','in','reach'].includes(k) && avg == null ? ' disabled' : '') + '>' + t + '</button>'
+  const c = lastCounts;
+  const L = [
+    ['all','All programs', meta ? meta.programs : null],
+    ['above','Above median', c ? c.above : null],
+    ['in','In range', c ? c.in : null],
+    ['reach','Reach', c ? c.reach : null],
+    ['saved','Pinned', saved.size]
+  ];
+  $('seg').innerHTML = L.map(([k, t, n]) =>
+    '<button data-k="' + k + '" data-cursor="filter" aria-pressed="' + (fitF === k) + '"' +
+    (['above','in','reach'].includes(k) && avg == null ? ' disabled' : '') + '>' + t +
+    (n != null ? '<span class="chip-count">' + n + '</span>' : '') + '</button>'
   ).join('');
 }
 
@@ -312,6 +321,9 @@ async function load(append){
     total = j.total;
     capped = j.capped;
     const c = j.counts;
+    lastCounts = c;
+    segs();
+    updateReport();
     $('hint').innerHTML = c
       ? reaction(avg) + 'You’re above the median in <b>' + c.above + '</b> programs, within the range for <b>' +
         c.in + '</b>, and a reach for <b>' + c.reach + '</b>.'
@@ -323,11 +335,84 @@ async function load(append){
   }
 }
 
+
+/* ---------- live example report card + draggable scale ---------- */
+function updateReport(){
+  const readout = $('reportAvg'), rows = document.querySelectorAll('#reportRows .rrow');
+  if (!readout || !rows.length) return;
+  readout.textContent = avg == null ? '—' : avg;
+  let above = 0, inR = 0, reach = 0;
+  rows.forEach(row => {
+    const p25 = +row.dataset.p25, med = +row.dataset.med, p75 = +row.dataset.p75;
+    const q = row.querySelector('.q'), m = row.querySelector('.m'),
+          y = row.querySelector('.y'), stamp = row.querySelector('.rstamp');
+    q.style.left = pos(p25) + '%';
+    q.style.width = Math.max(1, pos(p75) - pos(p25)) + '%';
+    m.style.left = pos(med) + '%';
+    if (avg == null){
+      y.style.display = 'none';
+      stamp.textContent = 'Example';
+      stamp.className = 'fit few rstamp';
+      return;
+    }
+    y.style.display = '';
+    y.style.left = pos(avg) + '%';
+    const fit = avg >= med ? 'above' : avg >= p25 ? 'in' : 'reach';
+    if (fit === 'above') above++; else if (fit === 'in') inR++; else reach++;
+    stamp.textContent = FITS[fit];
+    stamp.className = 'fit ' + fit + ' rstamp';
+  });
+  const foot = $('reportCounts');
+  if (foot){
+    foot.textContent = avg == null
+      ? 'Type a number and watch the stamps flip. Real programs are below.'
+      : lastCounts
+        ? 'Across every real program: above the median in ' + lastCounts.above +
+          ', in range for ' + lastCounts.in + ', a reach for ' + lastCounts.reach + '.'
+        : 'On these three examples: ' + above + ' above, ' + inR + ' in range, ' + reach + ' a reach.';
+  }
+  const flag = $('scaleFlag'), fill = $('scaleFill'), scale = $('avgScale');
+  if (flag && fill){
+    const p = avg == null ? pos(92.5) : pos(avg);
+    flag.style.left = p + '%';
+    fill.style.width = p + '%';
+    if (scale && avg != null) scale.setAttribute('aria-valuenow', avg);
+  }
+}
+(function scaleDrag(){
+  const scale = $('avgScale');
+  if (!scale) return;
+  let dragging = false;
+  function fromEvent(e){
+    const r = scale.querySelector('.scale-track').getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    const v = Math.round((65 + ratio * 35) * 2) / 2;
+    $('avg').value = v;
+    setAvg(String(v));
+  }
+  scale.addEventListener('pointerdown', e => {
+    dragging = true;
+    scale.setPointerCapture(e.pointerId);
+    fromEvent(e);
+  });
+  scale.addEventListener('pointermove', e => { if (dragging) fromEvent(e); });
+  scale.addEventListener('pointerup', () => { dragging = false; });
+  scale.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const cur = avg == null ? 92.5 : avg;
+    const v = Math.max(65, Math.min(100, cur + (e.key === 'ArrowRight' ? 0.5 : -0.5)));
+    $('avg').value = v;
+    setAvg(String(v));
+  });
+})();
+
 function setAvg(raw){
   const v = parseFloat(String(raw).replace(',', '.'));
   avg = v >= 50 && v <= 100 ? v : null;
   if (avg == null && ['above','in','reach'].includes(fitF)) fitF = 'all';
   $('copy').hidden = avg == null;
+  updateReport();
   try { history.replaceState(null, '', avg == null ? location.pathname : '?avg=' + avg); } catch(e){}
   if (avg != null) ls.set('avg', avg);
   segs();

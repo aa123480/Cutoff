@@ -7,21 +7,23 @@
 <meta property="og:title" content="Cutoff">
 <meta property="og:description" content="Real offers and rejections from Ontario applicants. Enter your Top 6 and see where you land.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f4f3ec">
+<meta name="theme-color" content="#e9efe9">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-tab="avg">
 
-<!-- custom cursor: dot + trailing ring, built by app.js on fine pointers -->
 <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
 <div class="cursor-ring" id="cursorRing" aria-hidden="true"><span id="cursorLabel"></span></div>
 <canvas class="trail" id="trail" aria-hidden="true"></canvas>
 
 <nav class="topnav">
-  <a class="brand" href="#" id="brandHome" data-cursor="home">Cutoff<span class="brand-dot" aria-hidden="true">.</span></a>
+  <a class="brand" href="#" id="brandHome" data-cursor="home" aria-label="Cutoff home">
+    <svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#14532d"/><rect x="8" y="27" width="32" height="7" rx="3.5" fill="#fff"/><rect x="21" y="20" width="4.5" height="21" rx="2" fill="#d9f99d"/><path d="M36 9v18" stroke="#d9f99d" stroke-width="3" stroke-dasharray="4 3.4" stroke-linecap="round"/><path d="M36 9l9 4-9 4z" fill="#d9f99d"/></svg>
+    <span class="wordmark">Cutoff</span>
+  </a>
   <div class="nav-right">
     <div class="tabs" role="group" aria-label="Sections">
       <button data-t="avg" aria-pressed="true">Averages</button>
@@ -35,38 +37,63 @@
 
 <div id="avgView">
 <header class="hero" id="hero">
-  <div class="coins" aria-hidden="true">
-    <span class="coin c1" style="--depth:18;--rot:-9deg">%</span>
-    <span class="coin c2" style="--depth:30;--rot:7deg">92</span>
-    <span class="coin c3" style="--depth:12;--rot:-5deg">OUAC</span>
-    <span class="coin c4" style="--depth:24;--rot:11deg">Top 6</span>
-    <span class="coin c5" style="--depth:15;--rot:-13deg">✓</span>
-  </div>
-  <div class="wrap hero-in">
-    <p class="eyebrow reveal">Ontario &middot; 2025–26 cycle &middot; built from a student spreadsheet</p>
-    <h1 class="reveal">See what averages <span class="marker">actually</span> got in.</h1>
-    <p class="subhead reveal">Offers and rejections that Ontario students reported themselves.
-    Type in your Top 6 and see where you land in every program — no rumours, no guessing.</p>
-    <button class="cta reveal" id="heroCta" type="button" data-cursor="let's go">Check my average</button>
+  <div class="wrap hero-grid">
+    <div class="hero-left">
+      <p class="eyebrow reveal"><span class="eyebrow-rule" aria-hidden="true"></span>Ontario · 2025–26 · from a student spreadsheet</p>
+      <h1 class="reveal">What averages<br><em>actually</em> got in.</h1>
+      <p class="subhead reveal">Offers and rejections Ontario students reported themselves — not
+      rumours, not a counsellor’s guess. Put in your Top 6 and see where you land, program by program.</p>
 
-    <div class="prompt-wrap reveal">
-      <p class="note note-prompt" aria-hidden="true">your Top 6, not your<br>whole average
-        <svg class="arrow" viewBox="0 0 70 44" aria-hidden="true"><path d="M6 4 C 30 2, 52 10, 58 32 M48 26 L59 34 L62 21"/></svg>
-      </p>
-      <div class="prompt" id="promptBox" data-cursor="type here">
-        <label for="avg">Your Top 6 average</label>
-        <input id="avg" type="text" inputmode="decimal" placeholder="e.g. 92.5" autocomplete="off" maxlength="5" aria-describedby="hint">
-        <span class="pct" aria-hidden="true">%</span>
-        <button class="go" id="go" type="button" aria-label="See where you land" data-cursor="let's go">
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 12h15m0 0-6-6m6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-      </div>
-      <div class="prompt-foot">
+      <div class="prompt-wrap reveal">
+        <div class="prompt-head">
+          <label for="avg">Your Top 6 average</label>
+          <span class="note note-inline" aria-hidden="true">← top 6, not your whole average</span>
+        </div>
+        <div class="prompt" id="promptBox">
+          <input id="avg" type="text" inputmode="decimal" placeholder="92.5" autocomplete="off" maxlength="5" aria-describedby="hint">
+          <span class="pct" aria-hidden="true">%</span>
+          <button class="go" id="go" type="button" data-cursor="let's go">See where I land
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12h15m0 0-6-6m6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="scale" id="avgScale" data-cursor="drag me" role="slider" tabindex="0"
+             aria-label="Drag to set your Top 6 average" aria-valuemin="65" aria-valuemax="100" aria-valuenow="92.5">
+          <div class="scale-track"><span class="scale-fill" id="scaleFill"></span><span class="scale-flag" id="scaleFlag"><i>You</i></span></div>
+          <div class="scale-ticks" aria-hidden="true"><span>65</span><span>70</span><span>75</span><span>80</span><span>85</span><span>90</span><span>95</span><span>100</span></div>
+        </div>
         <div class="hint" id="hint" aria-live="polite"></div>
         <button class="copy" id="copy" type="button" hidden data-cursor="share it">Copy link to share</button>
       </div>
+      <p class="under reveal">Self-reported and unofficial — <a href="#how" data-cursor="read this">read how it works</a> before you spiral.</p>
     </div>
-    <p class="under reveal">Built from a student spreadsheet — <a href="#how" data-cursor="read this">read how it works</a> before you spiral.</p>
+
+    <aside class="report reveal" aria-label="Example report card that reacts to your average">
+      <span class="sticker sticker-a" aria-hidden="true">Top 6</span>
+      <span class="sticker sticker-b" aria-hidden="true">%</span>
+      <div class="report-head">
+        <span class="report-title">Report card</span>
+        <span class="report-tag">example rows</span>
+      </div>
+      <div class="report-avg"><span id="reportAvg">92.5</span><small>% — that’s you, moving live</small></div>
+      <div class="report-rows" id="reportRows">
+        <div class="rrow" data-p25="94" data-med="96" data-p75="98">
+          <div class="rrow-top"><span><b>Computer Science</b><small>Waterloo · example</small></span><span class="fit reach rstamp">A reach</span></div>
+          <div class="rng"><i class="t"></i><i class="q"></i><i class="m"></i><i class="y"><span>You</span></i></div>
+        </div>
+        <div class="rrow" data-p25="90" data-med="92" data-p75="94">
+          <div class="rrow-top"><span><b>Commerce</b><small>Queen’s · example</small></span><span class="fit above rstamp">Above median</span></div>
+          <div class="rng"><i class="t"></i><i class="q"></i><i class="m"></i><i class="y"><span>You</span></i></div>
+        </div>
+        <div class="rrow" data-p25="86" data-med="89" data-p75="92">
+          <div class="rrow-top"><span><b>Nursing</b><small>TMU · example</small></span><span class="fit above rstamp">Above median</span></div>
+          <div class="rng"><i class="t"></i><i class="q"></i><i class="m"></i><i class="y"><span>You</span></i></div>
+        </div>
+      </div>
+      <p class="report-foot" id="reportCounts">Type a number and watch the stamps flip. Real programs are below.</p>
+      <p class="note note-report" aria-hidden="true">median = the number to beat
+        <svg class="arrow" viewBox="0 0 70 44" aria-hidden="true"><path d="M64 38 C 40 42, 20 34, 12 14 M22 20 L11 12 L8 25"/></svg>
+      </p>
+    </aside>
   </div>
 </header>
 
@@ -75,32 +102,58 @@
 </div>
 
 <div class="bar" id="filterbar">
-  <div class="wrap bar-inner">
-    <input id="q" type="search" placeholder="Search a program, school or OUAC code  ( / )" aria-label="Search programs">
-    <select id="uni" aria-label="University"><option value="">All universities</option></select>
-    <select id="sort" aria-label="Sort by">
-      <option value="n">Most reports</option>
-      <option value="hi">Highest median</option>
-      <option value="lo">Lowest median</option>
-      <option value="az">A to Z</option>
-    </select>
-    <div class="seg" id="seg" role="group" aria-label="Filter by fit"></div>
+  <div class="wrap">
+    <div class="tray">
+      <div class="tray-row">
+        <div class="field field-search">
+          <label for="q">Find a program</label>
+          <div class="search-box">
+            <svg class="mag" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+            <input id="q" type="search" placeholder="Program, school, or OUAC code" aria-label="Search programs">
+            <kbd aria-hidden="true">/</kbd>
+          </div>
+        </div>
+        <div class="field">
+          <label for="uni">University</label>
+          <div class="select-box">
+            <select id="uni" data-cursor="choose" aria-label="University"><option value="">All universities</option></select>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+        <div class="field">
+          <label for="sort">Sort by</label>
+          <div class="select-box">
+            <select id="sort" data-cursor="choose" aria-label="Sort by">
+              <option value="n">Most reports</option>
+              <option value="hi">Highest median</option>
+              <option value="lo">Lowest median</option>
+              <option value="az">A to Z</option>
+            </select>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="tray-row tray-fits">
+        <span class="tray-label" aria-hidden="true">Show me</span>
+        <div class="seg" id="seg" role="group" aria-label="Filter by fit"></div>
+      </div>
+    </div>
   </div>
 </div>
 
 <main class="wrap results" id="results">
   <div class="results-head">
     <div class="count" id="count" aria-live="polite"></div>
-    <p class="note note-results" aria-hidden="true">the median is the<br>number to beat
-      <svg class="arrow flip" viewBox="0 0 70 44" aria-hidden="true"><path d="M64 4 C 40 2, 18 10, 12 32 M22 26 L11 34 L8 21"/></svg>
-    </p>
+    <p class="note note-results" aria-hidden="true">green bar = middle half of offers</p>
   </div>
   <div class="grid" id="grid"></div>
   <button class="more" id="more" type="button" hidden data-cursor="more">Show more programs</button>
   <p class="note note-few" aria-hidden="true">“few reports” = take it with a grain of salt</p>
 </main>
 
-<section class="wrap section" id="read">
+<section class="band band-white" id="read">
+ <div class="wrap section">
+  <p class="section-kicker reveal">Reading the cards</p>
   <h2 class="section-title reveal">How to read a card</h2>
   <div class="contrast">
     <article class="feature reveal" data-cursor="look closer">
@@ -120,7 +173,7 @@
         <rect x="82" y="42" width="58" height="26" fill="#d9f99d"/>
         <path d="M34 29h34M94 55h32M152 81h32M34 81h34" stroke="#14532d" stroke-width="3" stroke-linecap="round"/>
       </svg>
-      <h3>…check what students actually reported.</h3>
+      <h3>…check what students <em>actually</em> reported.</h3>
       <p>The <b>green bar</b> is the middle half of reported offers. The <b>black tick</b> is the median. The little <b>flag</b> is you.</p>
       <div class="legend-range" aria-hidden="true">
         <div class="rng">
@@ -135,6 +188,7 @@
     <p class="sticky-note"><b>Few reports?</b> Fewer than 3 offers reported. It might still be useful — just don’t build your whole list on it.</p>
     <p class="sticky-note tilt"><b>Numbers are rounded</b> to whole percents. A 92 and a 92.4 are basically the same person.</p>
   </div>
+ </div>
 </section>
 
 <section class="wrap section" id="how">
@@ -142,7 +196,7 @@
     <p class="note note-panel" aria-hidden="true">seriously, read this part
       <svg class="arrow light" viewBox="0 0 70 44" aria-hidden="true"><path d="M6 4 C 30 2, 52 10, 58 32 M48 26 L59 34 L62 21"/></svg>
     </p>
-    <h2>How this actually works</h2>
+    <h2>How this <em>actually</em> works</h2>
     <div class="steps">
       <span>Enter your Top 6</span>
       <svg class="step-arrow" viewBox="0 0 90 36" aria-hidden="true"><path d="M4 22 C 30 8, 58 10, 80 18 M68 8 L82 18 L68 29"/></svg>
@@ -158,6 +212,7 @@
 </section>
 
 <section class="wrap section faq" id="faq">
+  <p class="section-kicker reveal">No dumb questions</p>
   <h2 class="section-title reveal">Questions everyone asks</h2>
   <details class="reveal"><summary data-cursor="open">Is this official?</summary>
     <p>Nope. Universities don’t publish this stuff, which is kind of why this site exists. These are students reporting
@@ -174,11 +229,11 @@
     This site just cleans it up and does the math — medians, middle halves, that sort of thing. Thank you to everyone who shared.</p></details>
   <details class="reveal"><summary data-cursor="open">Should I only apply where I’m above the median?</summary>
     <p>Please don’t. A good list has a mix: some comfortable, some in range, and a reach or two you’d actually love.
-    The shortlist button is there so you can play with combinations.</p></details>
+    The pin button is there so you can play with combinations.</p></details>
 </section>
 
 <section class="wrap final-cta">
-  <h2 class="reveal">Okay. Where do <span class="marker">you</span> land?</h2>
+  <h2 class="reveal">Okay. Where do <em>you</em> land?</h2>
   <button class="cta reveal" id="finalCta" type="button" data-cursor="let's go">Check my average</button>
   <p class="note note-final" aria-hidden="true">takes ten seconds, promise</p>
 </section>
@@ -186,10 +241,16 @@
 
 <section id="ec" class="wrap">
   <div class="ec-hero">
-    <p class="eyebrow">Extracurriculars</p>
-    <h1>Ideas that fit your <span class="marker">program</span>.</h1>
+    <p class="eyebrow"><span class="eyebrow-rule" aria-hidden="true"></span>Extracurriculars</p>
+    <h1>Ideas that fit your <em>program</em>.</h1>
     <p class="sub">Search your program, or browse by type. Start with what you actually enjoy — it shows in the application.</p>
-    <input id="ecq" type="search" placeholder="Search a program, e.g. Nursing or Computer Science" aria-label="Search your program" autocomplete="off">
+    <div class="field field-search ec-search">
+      <label for="ecq">Find your program</label>
+      <div class="search-box">
+        <svg class="mag" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <input id="ecq" type="search" placeholder="e.g. Nursing or Computer Science" aria-label="Search your program" autocomplete="off">
+      </div>
+    </div>
     <div id="ecres" class="ecres"></div>
     <div id="ectypes" class="seg ectypes" role="group" aria-label="Program types"></div>
     <p class="note note-ec" aria-hidden="true">depth &gt; a long list of clubs</p>
@@ -199,7 +260,10 @@
 
 <footer>
   <div class="wrap foot-in">
-    <div class="foot-brand">Cutoff<span class="brand-dot">.</span></div>
+    <div class="foot-brand">
+      <svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#14532d"/><rect x="8" y="27" width="32" height="7" rx="3.5" fill="#fff"/><rect x="21" y="20" width="4.5" height="21" rx="2" fill="#d9f99d"/><path d="M36 9v18" stroke="#d9f99d" stroke-width="3" stroke-dasharray="4 3.4" stroke-linecap="round"/><path d="M36 9l9 4-9 4z" fill="#d9f99d"/></svg>
+      <span class="wordmark">Cutoff</span>
+    </div>
     <p class="signature">Made by Aarav. Data from students who shared their results — thank you.</p>
     <p class="foot-small">Self-reported and unofficial. Averages change every year; check each university’s admission
     requirements before you apply. Ontario offer averages, 2025–26.</p>
