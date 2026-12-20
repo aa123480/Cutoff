@@ -74,16 +74,31 @@ window.revealRows = root => {
   if (!observer){ rows.forEach(r => r.classList.add('inview')); return; }
   rows.forEach((r, i) => {
     r.style.setProperty('--d', Math.min(i, 7) * 60 + 'ms');
-    observer.observe(r);
+    const b = r.getBoundingClientRect();
+    if (b.top < innerHeight && b.bottom > 0) r.classList.add('inview');
+    else observer.observe(r);
   });
+  setTimeout(() => rows.forEach(r => {
+    const b = r.getBoundingClientRect();
+    if (b.top < innerHeight && b.bottom > 0) r.classList.add('inview');
+  }), 700);
 };
 (function revealStatic(){
   const els = document.querySelectorAll('.reveal');
   if (!observer){ els.forEach(e => e.classList.add('inview')); return; }
   els.forEach((e, i) => {
     e.style.setProperty('--d', Math.min(i % 4, 3) * 70 + 'ms');
-    observer.observe(e);
+    const r = e.getBoundingClientRect();
+    if (r.top < innerHeight && r.bottom > 0) e.classList.add('inview');
+    else observer.observe(e);
   });
+  /* Safety net: anything on screen must be visible, observer or not. */
+  setTimeout(() => {
+    els.forEach(e => {
+      const r = e.getBoundingClientRect();
+      if (r.top < innerHeight && r.bottom > 0) e.classList.add('inview');
+    });
+  }, 700);
 })();
 
 /* ---------- navigation helpers ---------- */
