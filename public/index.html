@@ -13,9 +13,6 @@
 </head>
 <body data-tab="avg">
 
-<div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
-<div class="cursor-ring" id="cursorRing" aria-hidden="true"><span id="cursorLabel"></span></div>
-
 <nav class="topnav" aria-label="Main">
   <div class="nav-in">
     <a class="brand" href="#" id="brandHome" aria-label="Cutoff home">
@@ -46,16 +43,19 @@
 <div id="avgView">
 <header class="hero" id="hero">
   <h1>See what got in.</h1>
-  <p class="subhead">Real offers Ontario students reported for 2025–26.
-  Enter your Top 6 and see where you land.</p>
+  <p class="subhead">Type your Top 6 average and see, for every program, whether
+  students like you got in.</p>
+  <p class="steps-line">1&nbsp; Type your average &nbsp;→&nbsp; 2&nbsp; See every program &nbsp;→&nbsp; 3&nbsp; Pin your favourites</p>
 
   <div class="prompt-wrap">
+    <label class="prompt-label" for="avg">Your Top 6 average</label>
     <div class="prompt" id="promptBox">
-      <label class="sr-only" for="avg">Your Top 6 average</label>
-      <input id="avg" type="text" inputmode="decimal" placeholder="92.5" autocomplete="off" maxlength="5" aria-describedby="hint">
+      <input id="avg" type="text" inputmode="decimal" placeholder="e.g. 92.5" autocomplete="off" maxlength="8" aria-describedby="top6note hint">
       <span class="pct" aria-hidden="true">%</span>
-      <button class="go" id="go" type="button" data-cursor="See results">See where I land</button>
+      <button class="go" id="go" type="button">See where I land</button>
     </div>
+    <p class="top6-note" id="top6note">Your Top 6 is the average of your six best Grade 12
+    university-level courses, including any required ones.</p>
     <p class="hint-line">
       <span class="hint" id="hint" aria-live="polite"></span>
       <button class="copy" id="copy" type="button" hidden>Copy link</button>
@@ -65,24 +65,24 @@
   <div class="dash-wrap">
     <aside class="report" id="reportCard" aria-label="Example dashboard that reacts to your average">
       <div class="report-head">
-        <span>Your average&nbsp; <b><span id="reportAvg">92.5</span>%</b></span>
-        <span class="report-tag">Example rows</span>
+        <span id="reportHead">Example — type your average above</span>
+        <span class="report-tag">Example programs</span>
       </div>
       <div class="report-rows" id="reportRows">
         <div class="rrow" data-p25="94" data-med="96" data-p75="98">
-          <div class="rrow-top"><span><b>Computer Science</b><small>Waterloo</small></span><span class="fit reach rfit">A reach</span></div>
-          <div class="rng"><i class="t"></i><i class="q"></i><i class="m"></i><i class="y"><span>You</span></i></div>
+          <div class="rrow-top"><span><b>Computer Science</b><small>Waterloo</small></span><span class="fit in rfit">Example</span></div>
+          <div class="rng"><i class="t"></i><i class="q"></i><i class="m"></i><i class="y" style="display:none"><span>You</span></i></div>
         </div>
         <div class="rrow" data-p25="90" data-med="92" data-p75="94">
-          <div class="rrow-top"><span><b>Commerce</b><small>Queen’s</small></span><span class="fit above rfit">Above the median</span></div>
-          <div class="rng"><i class="t"></i><i class="q"></i><i class="m"></i><i class="y"><span>You</span></i></div>
+          <div class="rrow-top"><span><b>Commerce</b><small>Queen’s</small></span><span class="fit in rfit">Example</span></div>
+          <div class="rng"><i class="t"></i><i class="q"></i><i class="m"></i><i class="y" style="display:none"><span>You</span></i></div>
         </div>
         <div class="rrow" data-p25="86" data-med="89" data-p75="92">
-          <div class="rrow-top"><span><b>Nursing</b><small>TMU</small></span><span class="fit above rfit">Above the median</span></div>
-          <div class="rng"><i class="t"></i><i class="q"></i><i class="m"></i><i class="y"><span>You</span></i></div>
+          <div class="rrow-top"><span><b>Nursing</b><small>TMU</small></span><span class="fit in rfit">Example</span></div>
+          <div class="rng"><i class="t"></i><i class="q"></i><i class="m"></i><i class="y" style="display:none"><span>You</span></i></div>
         </div>
       </div>
-      <p class="report-foot" id="reportCounts">Real programs are below.</p>
+      <p class="report-foot" id="reportCounts">These three are examples. Real programs are below — they update as you type.</p>
     </aside>
   </div>
 </header>
@@ -93,14 +93,17 @@
       <div class="filter-row">
         <div class="search-box">
           <svg class="mag" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.6 15.6 20.4 20.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          <input id="q" type="search" placeholder="Search programs, schools, OUAC codes" aria-label="Search programs">
+          <input id="q" type="search" placeholder="Search programs, schools, OUAC codes" aria-label="Search programs" autocomplete="off">
+          <button class="clear-x" id="clearQ" type="button" aria-label="Clear search" hidden>×</button>
         </div>
         <div class="select-box">
-          <select id="uni" aria-label="University"><option value="">All universities</option></select>
+          <label for="uni">University</label>
+          <select id="uni"><option value="">All universities</option></select>
           <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </div>
         <div class="select-box">
-          <select id="sort" aria-label="Sort by">
+          <label for="sort">Sort</label>
+          <select id="sort">
             <option value="n">Most reports</option>
             <option value="hi">Highest median</option>
             <option value="lo">Lowest median</option>
@@ -109,26 +112,32 @@
           <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </div>
       </div>
-      <div class="seg" id="seg" role="group" aria-label="Filter by fit"></div>
+      <div class="seg-row">
+        <div class="seg" id="seg" role="group" aria-label="Filter by how your average compares"></div>
+        <button class="clear-filters" id="clearFilters" type="button" hidden>Clear filters</button>
+      </div>
     </div>
   </div>
 
   <main class="wrap results" id="results">
-    <div class="count" id="count" aria-live="polite"></div>
-    <div class="grid" id="grid"></div>
+    <div class="count" id="count" aria-live="polite">Loading programs…</div>
+    <p class="legend">How to read a card: the <b>green bar</b> is the middle half of reported offers,
+    the <b>dark tick</b> is the median offer, and the <b>dot</b> is you.</p>
+    <div class="grid-error" id="gridError" role="alert" hidden></div>
+    <div class="grid" id="grid" aria-busy="true"></div>
     <button class="more" id="more" type="button" hidden>Show more programs</button>
   </main>
 </section>
 
 <section class="section" id="how">
   <div class="wrap">
-    <h2 class="reveal">How it works</h2>
-    <div class="steps reveal">
+    <h2>How it works</h2>
+    <div class="steps">
       <div class="step"><span>1</span><b>Enter your Top 6</b><p>Not your whole average — the six courses that count.</p></div>
       <div class="step"><span>2</span><b>See where you land</b><p>Above the median, in range, or a reach, for every program. The green bar is the middle half of reported offers; the dark tick is the median.</p></div>
       <div class="step"><span>3</span><b>Build your shortlist</b><p>Pin the ones you love. A mix beats a list of safeties.</p></div>
     </div>
-    <p class="disclaimer reveal">Everything here is <b>self-reported by students</b> in a shared spreadsheet from the
+    <p class="disclaimer">Everything here is <b>self-reported by students</b> in a shared spreadsheet from the
     2025–26 cycle. It is <b>not official</b>, small samples can mislead, and averages move every year. Some programs
     also weigh supplementary applications and prerequisites, so a number alone doesn’t decide anything.
     Always check each university’s own admission requirements before you apply.</p>
@@ -137,21 +146,21 @@
 
 <section class="section" id="faq">
   <div class="wrap narrow">
-    <h2 class="reveal">Questions</h2>
-    <details class="reveal"><summary>Is this official?</summary>
+    <h2>Questions</h2>
+    <details><summary>Is this official?</summary>
       <p>Nope. Universities don’t publish this stuff, which is kind of why this site exists. These are students reporting
       their own offers and rejections. Useful, honest, and unofficial — treat it like advice from someone a year ahead of you.</p></details>
-    <details class="reveal"><summary>My average is below the median. Am I cooked?</summary>
+    <details><summary>My average is below the median. Am I cooked?</summary>
       <p>Not necessarily. The median is just the middle reported offer — half of the students who got in were below it.
       Look at the whole green bar, not one number. If you’re inside the bar, people like you got in. If you’re below it,
       it’s a reach, not a rejection letter.</p></details>
-    <details class="reveal"><summary>Why is a program missing?</summary>
+    <details><summary>Why is a program missing?</summary>
       <p>Probably nobody reported it yet, or it’s hiding under a slightly different name. Try searching the OUAC code or
       just the university.</p></details>
-    <details class="reveal"><summary>Where did the numbers come from?</summary>
+    <details><summary>Where did the numbers come from?</summary>
       <p>A crowdsourced spreadsheet where Ontario applicants shared their averages and results for 2025–26.
       This site just cleans it up and does the math — medians, middle halves, that sort of thing. Thank you to everyone who shared.</p></details>
-    <details class="reveal"><summary>Should I only apply where I’m above the median?</summary>
+    <details><summary>Should I only apply where I’m above the median?</summary>
       <p>Please don’t. A good list has a mix: some comfortable, some in range, and a reach or two you’d actually love.
       The pin button is there so you can play with combinations.</p></details>
   </div>
@@ -161,15 +170,20 @@
 <section id="ec">
   <div class="ec-hero">
     <h1>Ideas that fit your program.</h1>
-    <p class="subhead">Search your program, or browse by type.</p>
+    <p class="subhead">Type a program name and pick it, or tap a type below.
+    You’ll get activity ideas that fit that kind of program.</p>
     <div class="search-box ec-search">
       <svg class="mag" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.6 15.6 20.4 20.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       <input id="ecq" type="search" placeholder="Search a program — e.g. Nursing" aria-label="Search your program" autocomplete="off">
+      <button class="clear-x" id="ecClear" type="button" aria-label="Clear search" hidden>×</button>
     </div>
     <div id="ecres" class="ecres"></div>
     <div id="ectypes" class="seg ectypes" role="group" aria-label="Program types"></div>
   </div>
-  <div class="wrap ec-body"><div id="ecpanel"></div></div>
+  <div class="wrap ec-body"><div id="ecpanel">
+    <div class="empty"><b>Nothing picked yet.</b>
+    <p>Search for a program above, or tap a type, and ideas will show up here.</p></div>
+  </div></div>
 </section>
 
 <footer id="about">

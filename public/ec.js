@@ -11,6 +11,7 @@ const CATS=[
 ],GEN={n:'General programs',intro:'Not sure where your program fits? These work almost anywhere.',ecs:[['Stay with what you care about','Long-term commitment to a few activities beats a long list.'],['Take on responsibility','Captain, organizer, treasurer or someone people rely on.'],['Give back to your community','Volunteer consistently, even a few hours a week.'],['Hold a job','Work shows reliability and real-world skills.'],['Learn and reflect','Be able to say what you did and what you learned from it.']],tip:'Check the program page for what the university actually asks for.'};
 const classify=p=>CATS.find(c=>c.re.test(p))||GEN;
 /* UI */
+/* UI */
 function tab(t){
   document.body.dataset.tab = t;
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
@@ -18,20 +19,32 @@ function tab(t){
 }
 function showEc(c, p, u){
   $('ecpanel').innerHTML =
-    '<div class="ec-head rowitem"><div class="uni">' + (p ? esc(p) + ' at ' + esc(u) : 'Browsing by type') + '</div>' +
+    '<div class="ec-head"><div class="uni">' + (p ? esc(p) + ' at ' + esc(u) : 'Browsing by type') + '</div>' +
     '<h2>' + esc(c.n) + '</h2><p>' + esc(c.intro) + '</p></div>' +
     '<div class="ecgrid">' + c.ecs.map(([t, w], i) =>
-      '<div class="ecitem rowitem" data-cursor="Ideas"><span class="ec-num">' + String(i + 1).padStart(2, '0') + '</span>' +
+      '<div class="ecitem"><span class="ec-num">' + String(i + 1).padStart(2, '0') + '</span>' +
       '<h3>' + esc(t) + '</h3><p>' + esc(w) + '</p></div>').join('') + '</div>' +
     '<p class="ecnote"><b>Tip:</b> ' + esc(c.tip) + '</p>' +
     '<p class="ecnote">These are general ideas for this type of program. They are not requirements and are not taken from the admissions data. Many programs admit on grades alone, and others use supplementary applications, so check each program’s page.</p>';
-  if (window.revealRows) revealRows($('ecpanel'));
-  $('ecpanel').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block:'nearest'});
+  $('ecpanel').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block:'start'});
 }
-let ecTimer;
+function syncEcClear(){ $('ecClear').hidden = $('ecq').value === ''; }
+function clearEcSearch(){
+  $('ecq').value = '';
+  $('ecres').innerHTML = '';
+  syncEcClear();
+  $('ecq').focus();
+}
+let ecTimer, ecSeq = 0;
 async function ecSearch(){
   const q = $('ecq').value.trim();
-  if (q.length < 2){ $('ecres').innerHTML = ''; return; }
+  const id = ++ecSeq;
+  if (q.length < 2){
+    $('ecres').innerHTML = q.length === 1
+      ? '<p class="uni">Keep typing — one more letter and matching programs will show up.</p>' : '';
+    return;
+  }
+  $('ecres').innerHTML = '<p class="uni">Searching…</p>';
   try {
     const r = await fetch('/api/programs', {
       method: 'POST',
@@ -39,21 +52,43 @@ async function ecSearch(){
       body: JSON.stringify({q, sort:'n'})
     });
     const j = await r.json();
-    if (!r.ok) return;
+    if (id !== ecSeq) return;
+    if (!r.ok) throw new Error(j.error || 'search failed');
     $('ecres').innerHTML = j.items.slice(0, 8).map(d =>
-      '<button data-cursor="Ideas" data-p="' + esc(d.p) + '" data-u="' + esc(d.u) + '">' + esc(d.p) + ' <span>' + esc(d.u) + '</span></button>'
-    ).join('') || '<p class="uni">Hmm, nothing by that name. Try a shorter word, or browse the types below.</p>';
-  } catch(e){}
+      '<button data-p="' + esc(d.p) + '" data-u="' + esc(d.u) + '">' + esc(d.p) + ' <span>' + esc(d.u) + '</span></button>'
+    ).join('') || '<p class="uni">No program by that name. Try a shorter word, or tap a type below.</p>' +
+      '<button data-action="ec-clear">Clear search</button>';
+  } catch(e){
+    if (id !== ecSeq) return;
+    $('ecres').innerHTML = '<p class="uni">Search didn’t load. Check your connection, then try again — or tap a type below.</p>' +
+      '<button data-action="ec-retry">Retry search</button>';
+  }
 }
-$('ecq').oninput = () => { clearTimeout(ecTimer); ecTimer = setTimeout(ecSearch, 250); };
+$('ecq').addEventListener('input', () => {
+  syncEcClear();
+  clearTimeout(ecTimer);
+  ecTimer = setTimeout(ecSearch, 250);
+});
+$('ecq').addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('ecq').value) clearEcSearch();
+});
+$('ecClear').onclick = clearEcSearch;
 $('ecres').onclick = e => {
   const b = e.target.closest('button');
-  if (b) showEc(classify(b.dataset.p), b.dataset.p, b.dataset.u);
+  if (!b) return;
+  if (b.dataset.action === 'ec-clear'){ clearEcSearch(); return; }
+  if (b.dataset.action === 'ec-retry'){ ecSearch(); return; }
+  document.querySelectorAll('#ectypes button').forEach(x => x.setAttribute('aria-pressed','false'));
+  showEc(classify(b.dataset.p), b.dataset.p, b.dataset.u);
 };
-$('ectypes').innerHTML = [...CATS, GEN].map((c, i) => '<button data-i="' + i + '">' + esc(c.n) + '</button>').join('');
+$('ectypes').innerHTML = [...CATS, GEN].map((c, i) =>
+  '<button data-i="' + i + '" aria-pressed="false">' + esc(c.n) + '</button>').join('');
 $('ectypes').onclick = e => {
-  const i = e.target.dataset.i;
-  if (i != null) showEc([...CATS, GEN][i]);
+  const b = e.target.closest('button');
+  if (!b) return;
+  document.querySelectorAll('#ectypes button').forEach(x =>
+    x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+  showEc([...CATS, GEN][+b.dataset.i]);
 };
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => tab(b.dataset.t));
 $('grid').addEventListener('click', e => {
@@ -63,5 +98,7 @@ $('grid').addEventListener('click', e => {
   tab('ec');
   $('ecq').value = '';
   $('ecres').innerHTML = '';
+  syncEcClear();
+  document.querySelectorAll('#ectypes button').forEach(x => x.setAttribute('aria-pressed','false'));
   showEc(classify(a.p), a.p, a.u);
 });
