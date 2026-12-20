@@ -56,30 +56,6 @@ requestAnimationFrame(() => document.body.classList.add('loaded'));
   })();
 })();
 
-/* ---------- report card: subtle parallax tilt ---------- */
-(function reportParallax(){
-  const hero = $('hero'), card = $('reportCard');
-  if (!hero || !card || reduced || !finePointer) return;
-  let tx = 0, ty = 0, cx = 0, cy = 0, raf = null;
-  function frame(){
-    cx += (tx - cx) * 0.05;
-    cy += (ty - cy) * 0.05;
-    card.style.transform = 'perspective(1100px) rotateY(' + (cx * 2.4).toFixed(2) + 'deg) rotateX(' + (-cy * 1.8).toFixed(2) + 'deg) translateY(' + (cy * -4).toFixed(1) + 'px)';
-    if (Math.abs(tx - cx) > 0.002 || Math.abs(ty - cy) > 0.002) raf = requestAnimationFrame(frame);
-    else raf = null;
-  }
-  hero.addEventListener('pointermove', e => {
-    const r = hero.getBoundingClientRect();
-    tx = (e.clientX - r.left) / r.width - 0.5;
-    ty = (e.clientY - r.top) / r.height - 0.5;
-    if (!raf) raf = requestAnimationFrame(frame);
-  });
-  hero.addEventListener('pointerleave', () => {
-    tx = 0; ty = 0;
-    if (!raf) raf = requestAnimationFrame(frame);
-  });
-})();
-
 /* ---------- scroll reveal (visible by default if anything fails) ---------- */
 let observer = null;
 if (!reduced && 'IntersectionObserver' in window){
@@ -119,7 +95,7 @@ function toPrompt(){
 function toResults(){
   $('filterbar').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block:'start'});
 }
-$('finalCta').onclick = toPrompt;
+$('navCta').onclick = toPrompt;
 $('navSearch').onclick = () => {
   if (window.tab) tab('avg');
   toResults();
@@ -194,28 +170,26 @@ function card(d, idx){
       (d.w ? '<span><i>' + d.w + '</i> waitlisted</span>' : '') +
       (d.f ? '<span><i>' + d.f + '</i> deferred</span>' : '') + '</div>' +
     '<div class="actions">' +
-      '<button class="save" data-cursor="Pin" data-k="' + esc(d.k) + '" aria-pressed="' + s + '" aria-label="' +
+      '<button class="save" data-k="' + esc(d.k) + '" aria-pressed="' + s + '" aria-label="' +
         (s ? 'Remove from' : 'Pin to') + ' my list">' +
         '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5h10v15l-5-3.6-5 3.6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>' +
         (s ? 'Pinned' : 'Pin to my list') + '</button>' +
-      '<button class="eclink" data-cursor="Ideas" data-p="' + esc(d.p) + '" data-u="' + esc(d.u) + '">EC ideas</button>' +
+      '<button class="eclink" data-p="' + esc(d.p) + '" data-u="' + esc(d.u) + '">EC ideas</button>' +
     '</div>' +
   '</article>';
 }
 
 function segs(){
-  const c = lastCounts;
   const L = [
-    ['all','All programs', meta ? meta.programs : null],
-    ['above','Above median', c ? c.above : null],
-    ['in','In range', c ? c.in : null],
-    ['reach','Reach', c ? c.reach : null],
-    ['saved','Pinned', saved.size]
+    ['all','All programs'],
+    ['above','Above median'],
+    ['in','In range'],
+    ['reach','Reach'],
+    ['saved','Pinned (' + saved.size + ')']
   ];
-  $('seg').innerHTML = L.map(([k, t, n]) =>
-    '<button data-k="' + k + '" data-cursor="Filter" aria-pressed="' + (fitF === k) + '"' +
-    (['above','in','reach'].includes(k) && avg == null ? ' disabled' : '') + '>' + t +
-    (n != null ? '<span class="chip-count">' + n + '</span>' : '') + '</button>'
+  $('seg').innerHTML = L.map(([k, t]) =>
+    '<button data-k="' + k + '" aria-pressed="' + (fitF === k) + '"' +
+    (['above','in','reach'].includes(k) && avg == null ? ' disabled' : '') + '>' + t + '</button>'
   ).join('');
 }
 
@@ -229,16 +203,6 @@ function draw(){
   $('more').hidden = items.length >= total || capped;
   if (capped) $('count').innerHTML += ' &middot; search or filter to narrow it down';
   revealRows($('grid'));
-}
-
-/* a human line that reacts to the number you typed */
-function reaction(a){
-  if (a < 70) return 'Okay, honest start. ';
-  if (a < 80) return 'Every program has a range for a reason — look at the whole picture. ';
-  if (a < 85) return 'Solid. Now let’s see where that actually lands. ';
-  if (a < 90) return 'Strong average. The ranges are where it gets interesting. ';
-  if (a < 95) return 'Okay, strong. Now check the ranges, not just the medians. ';
-  return 'Whoa. Even so — check the ranges, some programs are still a fight. ';
 }
 
 async function load(append){
@@ -269,10 +233,8 @@ async function load(append){
     segs();
     updateReport();
     $('hint').innerHTML = c
-      ? reaction(avg) + 'You’re above the median in <b>' + c.above + '</b> programs, within the range for <b>' +
-        c.in + '</b>, and a reach for <b>' + c.reach + '</b>.'
-      : meta.reports.toLocaleString() + ' reports across ' + meta.programs.toLocaleString() +
-        ' programs at ' + meta.unis + ' universities — all shared by students.';
+      ? 'Above the median in <b>' + c.above + '</b>, in range for <b>' + c.in + '</b>, a reach for <b>' + c.reach + '</b>.'
+      : meta.reports.toLocaleString() + ' student reports · ' + meta.programs.toLocaleString() + ' programs.';
     draw();
   } catch(e){
     if (id === seq) $('grid').innerHTML = '<div class="empty">Couldn’t load programs. Check your connection and try again.</div>';
@@ -280,7 +242,7 @@ async function load(append){
 }
 
 
-/* ---------- live example report card + draggable scale ---------- */
+/* ---------- live example dashboard ---------- */
 function updateReport(){
   const readout = $('reportAvg'), rows = document.querySelectorAll('#reportRows .rrow');
   if (!readout || !rows.length) return;
@@ -309,47 +271,13 @@ function updateReport(){
   const foot = $('reportCounts');
   if (foot){
     foot.textContent = avg == null
-      ? 'Type a number and watch it update. Real programs are below.'
+      ? 'Real programs are below.'
       : lastCounts
         ? 'Across every real program: above the median in ' + lastCounts.above +
           ', in range for ' + lastCounts.in + ', a reach for ' + lastCounts.reach + '.'
         : 'On these three examples: ' + above + ' above, ' + inR + ' in range, ' + reach + ' a reach.';
   }
-  const flag = $('scaleFlag'), fill = $('scaleFill'), scale = $('avgScale');
-  if (flag && fill){
-    const p = avg == null ? pos(92.5) : pos(avg);
-    flag.style.left = p + '%';
-    fill.style.width = p + '%';
-    if (scale && avg != null) scale.setAttribute('aria-valuenow', avg);
-  }
 }
-(function scaleDrag(){
-  const scale = $('avgScale');
-  if (!scale) return;
-  let dragging = false;
-  function fromEvent(e){
-    const r = scale.querySelector('.scale-track').getBoundingClientRect();
-    const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
-    const v = Math.round((65 + ratio * 35) * 2) / 2;
-    $('avg').value = v;
-    setAvg(String(v));
-  }
-  scale.addEventListener('pointerdown', e => {
-    dragging = true;
-    scale.setPointerCapture(e.pointerId);
-    fromEvent(e);
-  });
-  scale.addEventListener('pointermove', e => { if (dragging) fromEvent(e); });
-  scale.addEventListener('pointerup', () => { dragging = false; });
-  scale.addEventListener('keydown', e => {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    e.preventDefault();
-    const cur = avg == null ? 92.5 : avg;
-    const v = Math.max(65, Math.min(100, cur + (e.key === 'ArrowRight' ? 0.5 : -0.5)));
-    $('avg').value = v;
-    setAvg(String(v));
-  });
-})();
 
 function setAvg(raw){
   const v = parseFloat(String(raw).replace(',', '.'));
@@ -390,9 +318,9 @@ $('q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout
 ['uni','sort'].forEach(i => $(i).addEventListener('input', () => load()));
 $('more').onclick = () => { offset += PAGE; load(true); };
 $('copy').onclick = async () => {
-  try { await navigator.clipboard.writeText(location.href); $('copy').textContent = 'Link copied — send it to the group chat.'; }
+  try { await navigator.clipboard.writeText(location.href); $('copy').textContent = 'Copied — send it to the group chat.'; }
   catch(e){ $('copy').textContent = 'Copy the address bar — that works too.'; }
-  setTimeout(() => $('copy').textContent = 'Copy link to share', 2600);
+  setTimeout(() => $('copy').textContent = 'Copy link', 2600);
 };
 
 updatePinCount();
