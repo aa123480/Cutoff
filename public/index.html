@@ -7,31 +7,117 @@
 <meta property="og:title" content="Cutoff">
 <meta property="og:description" content="Real offers and rejections from Ontario applicants. Enter your Top 6 and see where you land.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#3047E8">
+<meta name="theme-color" content="#0e2418">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-tab="avg">
-<nav class="top wrap"><div class="brand">Cutoff</div><div class="tabs" role="group" aria-label="Sections"><button data-t="avg" aria-pressed="true">Averages</button><button data-t="ec" aria-pressed="false">Extracurriculars</button></div></nav>
-<header class="hero"><div class="wrap">
-<h1>What averages got people in?</h1>
-<p>Real offers and rejections from Ontario applicants in the 2025–26 cycle. Enter your Top 6 to see where you land in every program.</p>
-<div class="row"><div class="avgbox"><label for="avg">Your Top 6 average</label><input id="avg" type="text" inputmode="decimal" placeholder="92.5" autocomplete="off" maxlength="5"><span>%</span></div>
-<button class="ghost" id="copy" hidden>Copy link to share</button></div>
-<div class="hint" id="hint" aria-live="polite"></div>
-</div></header>
-<div class="bar"><div class="wrap">
-<input id="q" type="search" placeholder="Search a program, school or OUAC code" aria-label="Search programs">
-<select id="uni" aria-label="University"><option value="">All universities</option></select>
-<select id="sort" aria-label="Sort by"><option value="n">Most reports</option><option value="hi">Highest median</option><option value="lo">Lowest median</option><option value="az">A to Z</option></select>
-<div class="seg" id="seg" role="group" aria-label="Filter by fit"></div>
-</div></div>
-<main class="wrap"><div class="count" id="count" aria-live="polite"></div><div class="grid" id="grid"></div><button class="more" id="more" hidden>Show more programs</button></main>
-<footer class="wrap"><p><b>How to read a card.</b> The blue band is the middle half of offers and the black tick is the median. The yellow marker is you.</p>
-<p><b>Read this before you rely on it.</b> Everything here is self-reported by students in a shared spreadsheet. It is not official, small samples can mislead, and cut-offs change every year. Check each university’s own admission requirements before you apply.</p></footer>
-<section id="ec" class="wrap"><h1>Extracurriculars that fit your program</h1><p class="sub">Search your program to see activities that suit that kind of program, or browse by type.</p><input id="ecq" type="search" placeholder="Search a program, e.g. Nursing or Computer Science" aria-label="Search your program" autocomplete="off"><div id="ecres" class="ecres"></div><div id="ectypes" class="seg ectypes" role="group" aria-label="Program types"></div><div id="ecpanel"></div></section>
+
+<nav class="top wrap">
+  <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i></span>Cutoff</div>
+  <div class="tabs" role="group" aria-label="Sections">
+    <button data-t="avg" aria-pressed="true">Averages</button>
+    <button data-t="ec" aria-pressed="false">Extracurriculars</button>
+  </div>
+</nav>
+
+<header class="hero-wrap wrap">
+  <div class="panel" id="heroPanel">
+    <div class="collage" aria-hidden="true">
+      <div class="mini m1" style="--depth:14;--rot:-4deg"><div class="mini-in"><b>Computer Science</b><span>University of Waterloo</span><div class="mini-bar"><i style="left:62%;width:26%"></i><em style="left:76%"></em></div><small class="mini-fit reach">A reach</small></div></div>
+      <div class="mini m2" style="--depth:26;--rot:3deg"><div class="mini-in"><b>Health Sciences</b><span>McMaster University</span><div class="mini-bar"><i style="left:58%;width:28%"></i><em style="left:72%"></em></div><small class="mini-fit in">Within the range</small></div></div>
+      <div class="mini m3" style="--depth:10;--rot:-2deg"><div class="mini-in"><b>Commerce</b><span>Queen&rsquo;s University</span><div class="mini-bar"><i style="left:44%;width:30%"></i><em style="left:58%"></em></div><small class="mini-fit above">Above the median</small></div></div>
+      <div class="mini m4" style="--depth:20;--rot:5deg"><div class="mini-in"><b>Life Sciences</b><span>University of Toronto</span><div class="mini-bar"><i style="left:40%;width:32%"></i><em style="left:55%"></em></div><small class="mini-fit above">Above the median</small></div></div>
+      <div class="mini m5" style="--depth:30;--rot:-5deg"><div class="mini-in"><b>Ivey Business</b><span>Western University</span><div class="mini-bar"><i style="left:55%;width:27%"></i><em style="left:68%"></em></div><small class="mini-fit in">Within the range</small></div></div>
+      <div class="mini m6" style="--depth:16;--rot:2deg"><div class="mini-in"><b>Nursing</b><span>Toronto Metropolitan</span><div class="mini-bar"><i style="left:38%;width:30%"></i><em style="left:52%"></em></div><small class="mini-fit above">Above the median</small></div></div>
+      <div class="mini m7" style="--depth:24;--rot:-3deg"><div class="mini-in"><b>Engineering</b><span>University of Waterloo</span><div class="mini-bar"><i style="left:60%;width:25%"></i><em style="left:73%"></em></div><small class="mini-fit reach">A reach</small></div></div>
+      <div class="mini m8" style="--depth:12;--rot:4deg"><div class="mini-in"><b>Psychology</b><span>York University</span><div class="mini-bar"><i style="left:30%;width:34%"></i><em style="left:46%"></em></div><small class="mini-fit above">Above the median</small></div></div>
+      <div class="mini m9" style="--depth:28;--rot:-6deg"><div class="mini-in"><b>Biomedical Science</b><span>University of Guelph</span><div class="mini-bar"><i style="left:42%;width:29%"></i><em style="left:56%"></em></div><small class="mini-fit in">Within the range</small></div></div>
+      <div class="mini m10" style="--depth:18;--rot:6deg"><div class="mini-in"><b>Kinesiology</b><span>Wilfrid Laurier</span><div class="mini-bar"><i style="left:34%;width:31%"></i><em style="left:49%"></em></div><small class="mini-fit in">Within the range</small></div></div>
+    </div>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="spotlight" aria-hidden="true"></div>
+    <span class="examples-tag" aria-hidden="true">Examples</span>
+
+    <div class="hero-center">
+      <h1>What averages actually got in?</h1>
+      <p class="subline">Real offers and rejections from Ontario applicants in the 2025&ndash;26 cycle. Pop in your Top 6 and see where you land &mdash; no guessing, no rumours.</p>
+
+      <div class="prompt" id="promptBox">
+        <label for="avg">Your Top 6 average</label>
+        <div class="prompt-row">
+          <input id="avg" type="text" inputmode="decimal" placeholder="Enter your Top 6 average&hellip;" autocomplete="off" maxlength="5" aria-describedby="hint">
+          <span class="pct" aria-hidden="true">%</span>
+          <button class="go" id="go" type="button" aria-label="See where you land">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 4v14m0 0 6-6m-6 6-6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="prompt-foot">
+          <div class="hint" id="hint" aria-live="polite"></div>
+          <button class="copy" id="copy" type="button" hidden>Copy link to share</button>
+        </div>
+      </div>
+      <p class="hero-note">Self-reported by students, so treat it as a friendly guide &mdash; not an official cut-off.</p>
+    </div>
+  </div>
+</header>
+
+<div class="bar" id="filterbar">
+  <div class="wrap bar-inner">
+    <input id="q" type="search" placeholder="Search a program, school or OUAC code" aria-label="Search programs">
+    <select id="uni" aria-label="University"><option value="">All universities</option></select>
+    <select id="sort" aria-label="Sort by">
+      <option value="n">Most reports</option>
+      <option value="hi">Highest median</option>
+      <option value="lo">Lowest median</option>
+      <option value="az">A to Z</option>
+    </select>
+    <div class="seg" id="seg" role="group" aria-label="Filter by fit"></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="count" id="count" aria-live="polite"></div>
+  <div class="grid" id="grid"></div>
+  <button class="more" id="more" type="button" hidden>Show more programs</button>
+</main>
+
+<footer class="wrap">
+  <div class="foot-card">
+    <div class="legend">
+      <h2>How to read a card</h2>
+      <div class="legend-range" aria-hidden="true">
+        <div class="rng">
+          <i class="t"></i>
+          <i class="q" style="left:46%;width:26%"></i>
+          <i class="m" style="left:60%"></i>
+          <i class="y" style="left:79%"><span>You</span></i>
+        </div>
+        <div class="ends"><span>65</span><span>100</span></div>
+      </div>
+      <p>The <b>green bar</b> is the middle half of reported offers &mdash; half of the students who got in landed inside it. The <b>white tick</b> is the median, and the <b>lime marker</b> is you. &ldquo;Few reports&rdquo; means fewer than 3 offers were reported, so there isn&rsquo;t enough to show a range yet.</p>
+    </div>
+    <div class="disclaimer">
+      <h2>Before you rely on it</h2>
+      <p>Everything here is <b>self-reported by students</b> in a shared spreadsheet. It&rsquo;s <b>not official</b>, small samples can mislead, and averages change every year. Some programs also look at supplementary applications, prerequisites and other factors, so a number alone doesn&rsquo;t decide anything. Always check each university&rsquo;s own admission requirements before you apply &mdash; and good luck, you&rsquo;ve got this.</p>
+    </div>
+  </div>
+  <p class="foot-meta">Cutoff &middot; Ontario offer averages, 2025&ndash;26 &middot; Built by a student, for students</p>
+</footer>
+
+<section id="ec" class="wrap">
+  <div class="ec-hero">
+    <h1>Extracurriculars that fit your program</h1>
+    <p class="sub">Not sure what to join? Search your program to see activities that suit that kind of program, or browse by type. Start with what you actually enjoy &mdash; it shows.</p>
+    <input id="ecq" type="search" placeholder="Search a program, e.g. Nursing or Computer Science" aria-label="Search your program" autocomplete="off">
+    <div id="ecres" class="ecres"></div>
+    <div id="ectypes" class="seg ectypes" role="group" aria-label="Program types"></div>
+  </div>
+  <div id="ecpanel"></div>
+</section>
+
 <script src="app.js"></script>
 <script src="ec.js"></script>
 </body>
