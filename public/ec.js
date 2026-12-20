@@ -10,19 +10,58 @@ const CATS=[
 {n:'Education',re:/education|\bbed\b|b\.ed|teaching|teacher|child|youth/i,intro:'Education programs look for experience guiding young people and strong communication.',ecs:[['Tutor or mentor','Work with younger students one-on-one.'],['Camp counsellor or coach','Leading groups of kids is highly relevant experience.'],['Volunteer in classrooms','Ask a teacher or school about helping out.'],['Youth leadership','Scouts, Guides, cadets or a youth council.'],['Run a workshop','Teach a skill you know to a group.']],tip:'Get a reference from someone who watched you work with young people.'}
 ],GEN={n:'General programs',intro:'Not sure where your program fits? These work almost anywhere.',ecs:[['Stay with what you care about','Long-term commitment to a few activities beats a long list.'],['Take on responsibility','Captain, organizer, treasurer or someone people rely on.'],['Give back to your community','Volunteer consistently, even a few hours a week.'],['Hold a job','Work shows reliability and real-world skills.'],['Learn and reflect','Be able to say what you did and what you learned from it.']],tip:'Check the program page for what the university actually asks for.'};
 const classify=p=>CATS.find(c=>c.re.test(p))||GEN;
-/*UI*/
-function tab(t){document.body.dataset.tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));window.scrollTo(0,0)}
-function showEc(c,p,u){
- $('ecpanel').innerHTML=`<div class="eccard head"><div class="uni">${p?esc(p)+' at '+esc(u):'Browsing by type'}</div><h2>${esc(c.n)}</h2><p>${esc(c.intro)}</p></div><div class="ecgrid">${c.ecs.map(([t,w])=>`<div class="eccard"><h3>${esc(t)}</h3><p>${esc(w)}</p></div>`).join('')}</div><p class="ecnote"><b>Tip:</b> ${esc(c.tip)}</p><p class="ecnote">These are general ideas for this type of program. They are not requirements and are not taken from the admissions data. Many programs admit on grades alone, and others use supplementary applications, so check each program’s page.</p>`;
- $('ecpanel').scrollIntoView({behavior:'smooth',block:'nearest'})}
+/* UI */
+function tab(t){
+  document.body.dataset.tab = t;
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t));
+  window.scrollTo(0, 0);
+}
+function showEc(c, p, u){
+  $('ecpanel').innerHTML =
+    '<div class="ec-head rowitem"><div class="uni">' + (p ? esc(p) + ' at ' + esc(u) : 'Browsing by type') + '</div>' +
+    '<h2>' + esc(c.n) + '</h2><p>' + esc(c.intro) + '</p></div>' +
+    '<div class="ecgrid">' + c.ecs.map(([t, w], i) =>
+      '<div class="ecitem rowitem" data-cursor="Ideas"><span class="ec-num">' + String(i + 1).padStart(2, '0') + '</span>' +
+      '<h3>' + esc(t) + '</h3><p>' + esc(w) + '</p></div>').join('') + '</div>' +
+    '<p class="ecnote"><b>Tip:</b> ' + esc(c.tip) + '</p>' +
+    '<p class="ecnote">These are general ideas for this type of program. They are not requirements and are not taken from the admissions data. Many programs admit on grades alone, and others use supplementary applications, so check each program’s page.</p>';
+  if (window.revealRows) revealRows($('ecpanel'));
+  $('ecpanel').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block:'nearest'});
+}
 let ecTimer;
 async function ecSearch(){
- const q=$('ecq').value.trim();if(q.length<2){$('ecres').innerHTML='';return}
- try{const r=await fetch('/api/programs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({q,sort:'n'})});const j=await r.json();if(!r.ok)return;
-  $('ecres').innerHTML=j.items.slice(0,8).map(d=>`<button data-p="${esc(d.p)}" data-u="${esc(d.u)}">${esc(d.p)} <span>${esc(d.u)}</span></button>`).join('')||'<p class="uni">No program found. Try the types below.</p>'}catch(e){}}
-$('ecq').oninput=()=>{clearTimeout(ecTimer);ecTimer=setTimeout(ecSearch,250)};
-$('ecres').onclick=e=>{const b=e.target.closest('button');if(b)showEc(classify(b.dataset.p),b.dataset.p,b.dataset.u)};
-$('ectypes').innerHTML=[...CATS,GEN].map((c,i)=>`<button data-i="${i}">${esc(c.n)}</button>`).join('');
-$('ectypes').onclick=e=>{const i=e.target.dataset.i;if(i!=null)showEc([...CATS,GEN][i])};
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
-$('grid').addEventListener('click',e=>{const b=e.target.closest('.eclink');if(!b)return;const a=b.dataset;tab('ec');$('ecq').value='';$('ecres').innerHTML='';showEc(classify(a.p),a.p,a.u)});
+  const q = $('ecq').value.trim();
+  if (q.length < 2){ $('ecres').innerHTML = ''; return; }
+  try {
+    const r = await fetch('/api/programs', {
+      method: 'POST',
+      headers: {'content-type':'application/json'},
+      body: JSON.stringify({q, sort:'n'})
+    });
+    const j = await r.json();
+    if (!r.ok) return;
+    $('ecres').innerHTML = j.items.slice(0, 8).map(d =>
+      '<button data-cursor="Ideas" data-p="' + esc(d.p) + '" data-u="' + esc(d.u) + '">' + esc(d.p) + ' <span>' + esc(d.u) + '</span></button>'
+    ).join('') || '<p class="uni">Hmm, nothing by that name. Try a shorter word, or browse the types below.</p>';
+  } catch(e){}
+}
+$('ecq').oninput = () => { clearTimeout(ecTimer); ecTimer = setTimeout(ecSearch, 250); };
+$('ecres').onclick = e => {
+  const b = e.target.closest('button');
+  if (b) showEc(classify(b.dataset.p), b.dataset.p, b.dataset.u);
+};
+$('ectypes').innerHTML = [...CATS, GEN].map((c, i) => '<button data-i="' + i + '">' + esc(c.n) + '</button>').join('');
+$('ectypes').onclick = e => {
+  const i = e.target.dataset.i;
+  if (i != null) showEc([...CATS, GEN][i]);
+};
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => tab(b.dataset.t));
+$('grid').addEventListener('click', e => {
+  const b = e.target.closest('.eclink');
+  if (!b) return;
+  const a = b.dataset;
+  tab('ec');
+  $('ecq').value = '';
+  $('ecres').innerHTML = '';
+  showEc(classify(a.p), a.p, a.u);
+});
