@@ -10,13 +10,14 @@ Enter your Top 6 average and every program tells you where you stand: above the 
 - Type your Top 6 average and see how many programs you're above the median for, within range for, or a reach for.
 - Search by program, school, or OUAC code.
 - Filter by university, or by how you compare (above median, in range, reach).
-- Tap the heart on any program to build a shortlist. It stays saved on your device.
+- Use Save on any program to build a shortlist. It stays saved on your device.
 - Copy a link to share your results with friends.
+- Switch between the white and black themes. The site remembers your choice.
 
-## How to read a card
-- The **blue band** is the middle half of reported offers. Half of the students who got in landed inside it.
-- The **black tick** is the median.
-- The **yellow marker** is you.
+## How to read a row
+- The **solid bar** is the middle half of reported offers. Half of the students who got in landed inside it.
+- The **contrasting tick** inside the bar is the median.
+- The **dashed line labelled "You"** is your average.
 - **Few reports** means fewer than 3 offers were reported, so there isn't enough to show a range. Treat those programs with extra caution.
 - Numbers are rounded to whole percents.
 
