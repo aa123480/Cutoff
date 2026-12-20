@@ -16,9 +16,8 @@ Enter your Top 6 average and every program tells you where you stand: above the 
 
 ## How to read a card
 - The **green bar** is the middle half of reported offers. Half of the students who got in landed inside it.
-- The **black tick** inside the bar is the median — the number to beat.
-- The little **flag** labelled "You" is your average.
-- **Few reports** means fewer than 3 offers were reported, so there isn't enough to show a range. Treat those programs with extra caution.
+- The **dark tick** inside the bar is the median — the number to beat.
+- The little **dot** labelled "You" is your average.
 - Numbers are rounded to whole percents.
 
 ## Please read this

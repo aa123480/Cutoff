@@ -21,9 +21,9 @@ function showEc(c, p, u){
     '<div class="ec-head rowitem"><div class="uni">' + (p ? esc(p) + ' at ' + esc(u) : 'Browsing by type') + '</div>' +
     '<h2>' + esc(c.n) + '</h2><p>' + esc(c.intro) + '</p></div>' +
     '<div class="ecgrid">' + c.ecs.map(([t, w], i) =>
-      '<div class="ecitem rowitem" data-cursor="ideas"><span class="tape" aria-hidden="true"></span><span class="ec-num">' + String(i + 1).padStart(2, '0') + '</span>' +
+      '<div class="ecitem rowitem" data-cursor="Ideas"><span class="ec-num">' + String(i + 1).padStart(2, '0') + '</span>' +
       '<h3>' + esc(t) + '</h3><p>' + esc(w) + '</p></div>').join('') + '</div>' +
-    '<p class="ecnote sticky-note"><b>Tip:</b> ' + esc(c.tip) + '</p>' +
+    '<p class="ecnote"><b>Tip:</b> ' + esc(c.tip) + '</p>' +
     '<p class="ecnote">These are general ideas for this type of program. They are not requirements and are not taken from the admissions data. Many programs admit on grades alone, and others use supplementary applications, so check each program’s page.</p>';
   if (window.revealRows) revealRows($('ecpanel'));
   $('ecpanel').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block:'nearest'});
@@ -41,7 +41,7 @@ async function ecSearch(){
     const j = await r.json();
     if (!r.ok) return;
     $('ecres').innerHTML = j.items.slice(0, 8).map(d =>
-      '<button data-cursor="ideas" data-p="' + esc(d.p) + '" data-u="' + esc(d.u) + '">' + esc(d.p) + ' <span>' + esc(d.u) + '</span></button>'
+      '<button data-cursor="Ideas" data-p="' + esc(d.p) + '" data-u="' + esc(d.u) + '">' + esc(d.p) + ' <span>' + esc(d.u) + '</span></button>'
     ).join('') || '<p class="uni">Hmm, nothing by that name. Try a shorter word, or browse the types below.</p>';
   } catch(e){}
 }

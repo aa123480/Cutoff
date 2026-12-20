@@ -5,7 +5,7 @@ const ls = {
   set(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
 };
 const PAGE = 24;
-const FITS = {above:'Above the median', in:'Within the range', reach:'A reach', few:'Few reports'};
+const FITS = {above:'Above the median', in:'Within the range', reach:'A reach'};
 let avg = null, fitF = 'all', offset = 0, items = [], total = 0, capped = false, meta = null, seq = 0, timer, lastCounts = null;
 let saved = new Set(JSON.parse(ls.get('saved') || '[]'));
 const pos = v => Math.max(0, Math.min(100, (v - 65) / 35 * 100));
@@ -15,119 +15,56 @@ const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
 requestAnimationFrame(() => document.body.classList.add('loaded'));
 
 /* ---------- custom cursor ----------
-   A green marker dot that tracks instantly, plus a ring that trails with
-   a little lag and a lazy rotation. Over anything with data-cursor, the
-   ring stretches into a lime pill with a handwritten label. Clicking
-   squashes it and leaves a small ink ripple. In the hero, moving the
-   mouse leaves a fading highlighter trail on a canvas.
-   Fine pointers only; reduced motion keeps the native cursor. */
+   Small green dot tracking instantly, thin ring trailing with a
+   little lag. Over anything with data-cursor the ring becomes a
+   black pill with a white label. Fine pointers only; native cursor
+   in text fields and selects; reduced motion keeps the native one. */
 (function customCursor(){
   if (!finePointer || reduced) return;
   const dot = $('cursorDot'), ring = $('cursorRing'), label = $('cursorLabel');
-  const canvas = $('trail');
   if (!dot || !ring) return;
   document.body.classList.add('has-cursor');
-  const ctx = canvas ? canvas.getContext('2d') : null;
-  let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my, rot = 0;
-  let squash = 1, squashT = 1, seen = false;
-  const trailPts = [];
-
-  function sizeCanvas(){
-    if (!canvas) return;
-    canvas.width = innerWidth;
-    canvas.height = innerHeight;
-  }
-  sizeCanvas();
-  addEventListener('resize', sizeCanvas, {passive:true});
+  let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my, seen = false;
 
   addEventListener('pointermove', e => {
     mx = e.clientX; my = e.clientY;
     if (!seen){ seen = true; rx = mx; ry = my; }
-    dot.style.transform = 'translate(' + (mx - 4) + 'px,' + (my - 4) + 'px)';
-    /* highlighter trail, hero only */
-    const hero = $('hero');
-    if (ctx && hero && document.body.dataset.tab !== 'ec'){
-      const r = hero.getBoundingClientRect();
-      if (my >= r.top && my <= r.bottom){
-        trailPts.push({x:mx, y:my, life:1});
-        if (trailPts.length > 42) trailPts.shift();
-      }
-    }
-    /* contextual label */
-    const overSelect = e.target.closest && e.target.closest('select');
-    const t = overSelect || (e.target.closest ? e.target.closest('[data-cursor]') : null);
-    const overInput = e.target.closest && e.target.closest('input,textarea');
-    if (t && !overInput){
-      label.textContent = overSelect ? 'choose' : t.dataset.cursor;
+    dot.style.transform = 'translate(' + (mx - 3) + 'px,' + (my - 3) + 'px)';
+    const native = e.target.closest && e.target.closest('input,textarea,select');
+    const t = native ? null : (e.target.closest ? e.target.closest('[data-cursor]') : null);
+    if (t){
+      label.textContent = t.dataset.cursor;
       ring.classList.add('labelled');
     } else {
       ring.classList.remove('labelled');
     }
-    /* text fields: native I-beam + no ring at all (never an empty ring) */
-    ring.style.opacity = overInput ? '0' : '1';
-    dot.style.opacity = overInput ? '0' : '1';
+    ring.style.opacity = native ? '0' : '1';
+    dot.style.opacity = native ? '0' : '1';
   }, {passive:true});
 
-  addEventListener('pointerdown', () => {
-    squashT = 0.72;
-    ring.classList.add('pressing');
-    ring.classList.remove('splat');
-    void ring.offsetWidth; /* restart the ripple */
-    ring.classList.add('splat');
-  });
-  addEventListener('pointerup', () => {
-    squashT = 1;
-    ring.classList.remove('pressing');
-  });
-  document.addEventListener('mouseleave', () => {
-    dot.style.opacity = '0';
-    ring.style.opacity = '0';
-  });
-  document.addEventListener('mouseenter', () => {
-    dot.style.opacity = '1';
-    ring.style.opacity = '1';
-  });
+  addEventListener('pointerdown', () => ring.classList.add('pressing'));
+  addEventListener('pointerup', () => ring.classList.remove('pressing'));
+  document.addEventListener('mouseleave', () => { dot.style.opacity = '0'; ring.style.opacity = '0'; });
+  document.addEventListener('mouseenter', () => { dot.style.opacity = '1'; ring.style.opacity = '1'; });
 
   (function frame(){
-    rx += (mx - rx) * 0.16;
-    ry += (my - ry) * 0.16;
-    squash += (squashT - squash) * 0.28;
-    const speed = Math.hypot(mx - rx, my - ry);
-    rot += Math.min(speed * 0.06, 2.2);
+    rx += (mx - rx) * 0.2;
+    ry += (my - ry) * 0.2;
     const w = ring.offsetWidth, h = ring.offsetHeight;
-    ring.style.transform =
-      'translate(' + (rx - w / 2) + 'px,' + (ry - h / 2) + 'px)' +
-      ' rotate(' + (ring.classList.contains('labelled') ? -2 : Math.sin(rot) * 7) + 'deg)' +
-      ' scale(' + (2 - squash) + ',' + squash + ')';
-    if (ctx){
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      for (let i = trailPts.length - 1; i >= 0; i--){
-        const p = trailPts[i];
-        p.life -= 0.045;
-        if (p.life <= 0){ trailPts.splice(i, 1); continue; }
-        ctx.beginPath();
-        ctx.fillStyle = 'rgba(217,249,157,' + (p.life * 0.35).toFixed(3) + ')';
-        ctx.arc(p.x, p.y, 13 * p.life + 3, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
+    ring.style.transform = 'translate(' + (rx - w / 2) + 'px,' + (ry - h / 2) + 'px)';
     requestAnimationFrame(frame);
   })();
 })();
 
-/* ---------- hero stickers drift toward the mouse ---------- */
-(function coinParallax(){
-  const hero = $('hero');
-  if (!hero || reduced || !finePointer) return;
-  const coins = hero.querySelectorAll('.sticker');
+/* ---------- report card: subtle parallax tilt ---------- */
+(function reportParallax(){
+  const hero = $('hero'), card = $('reportCard');
+  if (!hero || !card || reduced || !finePointer) return;
   let tx = 0, ty = 0, cx = 0, cy = 0, raf = null;
   function frame(){
-    cx += (tx - cx) * 0.06;
-    cy += (ty - cy) * 0.06;
-    coins.forEach(c => {
-      const d = c.classList.contains('sticker-a') ? 16 : 10;
-      c.style.translate = (cx * d).toFixed(1) + 'px ' + (cy * d * 0.7).toFixed(1) + 'px';
-    });
+    cx += (tx - cx) * 0.05;
+    cy += (ty - cy) * 0.05;
+    card.style.transform = 'perspective(1100px) rotateY(' + (cx * 2.4).toFixed(2) + 'deg) rotateX(' + (-cy * 1.8).toFixed(2) + 'deg) translateY(' + (cy * -4).toFixed(1) + 'px)';
     if (Math.abs(tx - cx) > 0.002 || Math.abs(ty - cy) > 0.002) raf = requestAnimationFrame(frame);
     else raf = null;
   }
@@ -141,25 +78,6 @@ requestAnimationFrame(() => document.body.classList.add('loaded'));
     tx = 0; ty = 0;
     if (!raf) raf = requestAnimationFrame(frame);
   });
-})();
-
-/* ---------- marquee pills ---------- */
-(function marquee(){
-  const track = $('marqueeTrack');
-  if (!track) return;
-  const words = ['Waterloo','U of T','McMaster','Queen’s','Western','TMU','York','Guelph',
-    'Laurier','Carleton','Ottawa','Brock','Windsor','Trent','Ontario Tech','Lakehead',
-    'Computer Science','Nursing','Commerce','Engineering','Health Sciences','Psychology'];
-  const doodles = [
-    '<svg class="mq-doodle" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 5.6L20 10l-4.2 3.8L17 20l-5-3-5 3 1.2-6.2L4 10l5.6-1.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
-    '<svg class="mq-doodle" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13c5-6 11-7 16-5M15 4l5 4-6 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    '<svg class="mq-doodle" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    '<svg class="mq-doodle" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'
-  ];
-  const half = words.map((w, i) =>
-    '<span class="mq-pill' + (i % 3 === 1 ? ' green' : '') + '">' + esc(w) + '</span>' + doodles[i % doodles.length]
-  ).join('');
-  track.innerHTML = half + half; /* duplicated for the loop */
 })();
 
 /* ---------- scroll reveal (visible by default if anything fails) ---------- */
@@ -184,7 +102,7 @@ window.revealRows = root => {
   });
 };
 (function revealStatic(){
-  const els = document.querySelectorAll('.reveal,.note,.black-panel');
+  const els = document.querySelectorAll('.reveal');
   if (!observer){ els.forEach(e => e.classList.add('inview')); return; }
   els.forEach((e, i) => {
     e.style.setProperty('--d', Math.min(i % 4, 3) * 70 + 'ms');
@@ -201,8 +119,33 @@ function toPrompt(){
 function toResults(){
   $('filterbar').scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block:'start'});
 }
-$('navCta').onclick = toPrompt;
 $('finalCta').onclick = toPrompt;
+$('navSearch').onclick = () => {
+  if (window.tab) tab('avg');
+  toResults();
+  setTimeout(() => $('q').focus({preventScroll:true}), reduced ? 0 : 450);
+};
+$('navPin').onclick = () => {
+  if (window.tab) tab('avg');
+  fitF = 'saved';
+  segs();
+  load();
+  toResults();
+};
+document.querySelectorAll('[data-anchor]').forEach(a => {
+  a.onclick = e => {
+    e.preventDefault();
+    if (window.tab) tab('avg');
+    const el = $(a.dataset.anchor);
+    if (el) setTimeout(() => el.scrollIntoView({behavior: reduced ? 'auto' : 'smooth'}), 30);
+  };
+});
+function updatePinCount(){
+  const el = $('pinCount');
+  if (!el) return;
+  el.textContent = saved.size;
+  el.hidden = saved.size === 0;
+}
 $('go').onclick = toResults;
 $('brandHome').onclick = e => {
   e.preventDefault();
@@ -238,23 +181,24 @@ function card(d, idx){
       '<span>Median <b>' + d.med + '</b></span></div>';
   } else {
     range = '<p class="no-range">' + (d.o
-      ? 'Only a few offers reported so far, so there’s no range to show yet. Take this one with a grain of salt.'
+      ? d.o + ' offer' + (d.o === 1 ? '' : 's') + ' reported so far — not enough for a range yet.'
       : 'No offers reported yet. Someone has to be first — maybe it’ll be you.') + '</p>';
   }
-  return '<article class="card rowitem" data-cursor="look closer">' +
-    (idx % 3 === 0 ? '<span class="tape" aria-hidden="true"></span>' : '') +
+  return '<article class="card rowitem" data-cursor="Look closer">' +
     '<div class="card-top"><div><h2>' + esc(d.p) + '</h2>' +
       '<div class="uni">' + esc(d.u) + (d.c ? ' <span class="ouac">(' + esc(d.c) + ')</span>' : '') + '</div></div>' +
-      (d.fit ? '<span class="fit ' + d.fit + '">' + FITS[d.fit] + '</span>' : '') +
+      (FITS[d.fit] ? '<span class="fit ' + d.fit + '">' + FITS[d.fit] + '</span>' : '') +
     '</div>' + range +
     '<div class="reports"><span><i>' + d.o + '</i> offers</span>' +
       (d.r ? '<span><i>' + d.r + '</i> rejected</span>' : '') +
       (d.w ? '<span><i>' + d.w + '</i> waitlisted</span>' : '') +
       (d.f ? '<span><i>' + d.f + '</i> deferred</span>' : '') + '</div>' +
     '<div class="actions">' +
-      '<button class="save" data-cursor="pin it" data-k="' + esc(d.k) + '" aria-pressed="' + s + '" aria-label="' +
-        (s ? 'Remove from' : 'Pin to') + ' my list">' + (s ? 'Pinned to your list' : 'Pin to my list') + '</button>' +
-      '<button class="eclink" data-cursor="ideas" data-p="' + esc(d.p) + '" data-u="' + esc(d.u) + '">EC ideas</button>' +
+      '<button class="save" data-cursor="Pin" data-k="' + esc(d.k) + '" aria-pressed="' + s + '" aria-label="' +
+        (s ? 'Remove from' : 'Pin to') + ' my list">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5h10v15l-5-3.6-5 3.6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>' +
+        (s ? 'Pinned' : 'Pin to my list') + '</button>' +
+      '<button class="eclink" data-cursor="Ideas" data-p="' + esc(d.p) + '" data-u="' + esc(d.u) + '">EC ideas</button>' +
     '</div>' +
   '</article>';
 }
@@ -269,7 +213,7 @@ function segs(){
     ['saved','Pinned', saved.size]
   ];
   $('seg').innerHTML = L.map(([k, t, n]) =>
-    '<button data-k="' + k + '" data-cursor="filter" aria-pressed="' + (fitF === k) + '"' +
+    '<button data-k="' + k + '" data-cursor="Filter" aria-pressed="' + (fitF === k) + '"' +
     (['above','in','reach'].includes(k) && avg == null ? ' disabled' : '') + '>' + t +
     (n != null ? '<span class="chip-count">' + n + '</span>' : '') + '</button>'
   ).join('');
@@ -294,7 +238,7 @@ function reaction(a){
   if (a < 85) return 'Solid. Now let’s see where that actually lands. ';
   if (a < 90) return 'Strong average. The ranges are where it gets interesting. ';
   if (a < 95) return 'Okay, strong. Now check the ranges, not just the medians. ';
-  return 'Whoa. Even so — check the ranges, a few programs are still a fight. ';
+  return 'Whoa. Even so — check the ranges, some programs are still a fight. ';
 }
 
 async function load(append){
@@ -345,27 +289,27 @@ function updateReport(){
   rows.forEach(row => {
     const p25 = +row.dataset.p25, med = +row.dataset.med, p75 = +row.dataset.p75;
     const q = row.querySelector('.q'), m = row.querySelector('.m'),
-          y = row.querySelector('.y'), stamp = row.querySelector('.rstamp');
+          y = row.querySelector('.y'), badge = row.querySelector('.rfit');
     q.style.left = pos(p25) + '%';
     q.style.width = Math.max(1, pos(p75) - pos(p25)) + '%';
     m.style.left = pos(med) + '%';
     if (avg == null){
       y.style.display = 'none';
-      stamp.textContent = 'Example';
-      stamp.className = 'fit few rstamp';
+      badge.textContent = 'Example';
+      badge.className = 'fit in rfit';
       return;
     }
     y.style.display = '';
     y.style.left = pos(avg) + '%';
     const fit = avg >= med ? 'above' : avg >= p25 ? 'in' : 'reach';
     if (fit === 'above') above++; else if (fit === 'in') inR++; else reach++;
-    stamp.textContent = FITS[fit];
-    stamp.className = 'fit ' + fit + ' rstamp';
+    badge.textContent = FITS[fit];
+    badge.className = 'fit ' + fit + ' rfit';
   });
   const foot = $('reportCounts');
   if (foot){
     foot.textContent = avg == null
-      ? 'Type a number and watch the stamps flip. Real programs are below.'
+      ? 'Type a number and watch it update. Real programs are below.'
       : lastCounts
         ? 'Across every real program: above the median in ' + lastCounts.above +
           ', in range for ' + lastCounts.in + ', a reach for ' + lastCounts.reach + '.'
@@ -433,12 +377,13 @@ $('grid').onclick = e => {
   const k = b.dataset.k;
   saved.has(k) ? saved.delete(k) : saved.add(k);
   ls.set('saved', JSON.stringify([...saved]));
+  updatePinCount();
   segs();
   if (fitF === 'saved') load();
   else {
     b.setAttribute('aria-pressed', saved.has(k));
     b.setAttribute('aria-label', (saved.has(k) ? 'Remove from' : 'Pin to') + ' my list');
-    b.textContent = saved.has(k) ? 'Pinned to your list' : 'Pin to my list';
+    b.lastChild.textContent = saved.has(k) ? 'Pinned' : 'Pin to my list';
   }
 };
 $('q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => load(), 250); });
@@ -450,6 +395,7 @@ $('copy').onclick = async () => {
   setTimeout(() => $('copy').textContent = 'Copy link to share', 2600);
 };
 
+updatePinCount();
 const init = new URLSearchParams(location.search).get('avg') || ls.get('avg') || '';
 $('avg').value = init;
 setAvg(init);
